@@ -1,4 +1,4 @@
-const conn_db = require("./db_conn");
+const conn_db = require("./db");
 const bodyParser = require('body-parser')
 
 module.exports = function (app) {
@@ -140,5 +140,22 @@ module.exports = function (app) {
             }
         })
     });
+app.post('/bieren/create', function (req, res) {
+    console.log("req.body:", req.body)
+    // b__bier: id, naam, brouwer, type, gisting, perc, inkoop_prijs, id_brouwer
 
+    let sql =  `INSERT INTO b__bier (naam, brouwer) `;
+        sql += `VALUES("${req.body.naam}", "${req.body.brouwer}")`
+    //res.send(sql) // ter controle of het sql-statement klopt
+
+    conn_db.query(sql, function (err, json) {
+        if (err) {
+            throw err;
+        } else {
+            console.log("json:", json)
+            res.send("gelukt, zie console van server")
+        }
+    })
+});
 }
+
