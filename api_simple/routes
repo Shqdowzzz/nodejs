@@ -1,116 +1,99 @@
 const conn_db = require("./db");
-const bodyParser = require('body-parser')
+const bodyParser = require('body-parser');
 
 module.exports = function (app) {
-    app.use(bodyParser.json())
-    app.use(bodyParser.urlencoded({ extended: false }))
+    app.use(bodyParser.json());
+    app.use(bodyParser.urlencoded({ extended: false }));
 
     app.get('/', (req, res) => {
-        res.send('test test test')
+        res.send('test test test');
     });
 
     app.get('/home', (req, res) => {
-        res.send('Hello World!')
+        res.send('Hello World!');
     });
 
     app.get('/personen', (req, res) => {
-        res.send(aPersonen)
+        res.send(aPersonen);
     });
 
     app.get('/bieren/all', function (req, res) {
         let sql = "SELECT * FROM bier";
+
         conn_db.query(sql, function (err, rows) {
-            if (err) {
-                throw err;
-            } else {
-                res.send(rows)
-            }
-        })
+            if (err) throw err;
+            res.send(rows);
+        });
     });
 
-        app.get('/bieren/brouwer', function (req, res) {
+    app.get('/bieren/brouwer', function (req, res) {
         let sql = "SELECT DISTINCT brouwer FROM bier";
+
         conn_db.query(sql, function (err, rows) {
-            if (err) {
-                throw err;
-            } else {
-                res.send(rows)
-            }
-        })
+            if (err) throw err;
+            res.send(rows);
+        });
     });
 
     app.get('/bieren/first', function (req, res) {
         let sql = "SELECT * FROM bier ORDER BY id ASC LIMIT 1";
+
         conn_db.query(sql, function (err, rows) {
-            if (err) {
-                throw err;
-            } else {
-                res.send(rows)
-            }
-        })  
+            if (err) throw err;
+            res.send(rows);
+        });
     });
 
     app.get('/bieren/last', function (req, res) {
         let sql = "SELECT * FROM bier ORDER BY id DESC LIMIT 1";
+
         conn_db.query(sql, function (err, rows) {
-            if (err) {
-                throw err;
-            } else {
-                res.send(rows)
-            }
-        })
+            if (err) throw err;
+            res.send(rows);
+        });
+    });
+
+    app.get('/bieren/naam/:string', function (req, res) {
+        let sql = "SELECT * FROM bier WHERE naam LIKE ?";
+
+        conn_db.query(sql, ['%' + req.params.string + '%'], function (err, rows) {
+            if (err) throw err;
+            res.send(rows);
+        });
     });
 
     app.get('/bieren/:id', function (req, res) {
-        console.log("req.params:", req.params)
         let sql = "SELECT * FROM bier WHERE id = ?";
+
         conn_db.query(sql, [req.params.id], function (err, rows) {
-            if (err) {
-                throw err;
-            } else {
-                res.send(rows)
-            }
-        })
+            if (err) throw err;
+            res.send(rows);
+        });
     });
 
-
-    app.get('/bieren/naam/:string', function (req, res) {
-        console.log("req.params:", req.params)
-        let sql = "SELECT * FROM bier WHERE naam LIKE ?";
-        conn_db.query(sql, ['%' + req.params.string + '%'], function (err, rows) {
-            if (err) {
-                throw err;
-            } else {
-                res.send(rows)
-            }
-        })
-    });
-
+    // Biertje toevoegen
     app.post('/bieren/create', function (req, res) {
-        console.log("req.body:", req.body)
         let sql = "INSERT INTO bier (naam, brouwer, type, gisting, perc, inkoop_prijs) VALUES (?, ?, ?, ?, ?, ?)";
+
         let values = [
             req.body.naam,
             req.body.brouwer,
             req.body.type,
             req.body.gisting,
             req.body.perc,
-            req.body.inkoop_prijs,
+            req.body.inkoop_prijs
         ];
-        conn_db.query(sql, values, function (err, json) {
-            if (err) {
-                throw err;
-            } else {
-                console.log("json:", json)
-                res.send(json)
-            }
-        })
+
+        conn_db.query(sql, values, function (err, result) {
+            if (err) throw err;
+            res.send(result);
+        });
     });
 
-
+    // Biertje aanpassen
     app.put('/bieren/update/:id', function (req, res) {
-        console.log("req.body:", req.body)
         let sql = "UPDATE bier SET naam=?, brouwer=?, type=?, gisting=?, perc=?, inkoop_prijs=? WHERE id=?";
+
         let values = [
             req.body.naam,
             req.body.brouwer,
@@ -120,42 +103,24 @@ module.exports = function (app) {
             req.body.inkoop_prijs,
             req.params.id
         ];
-        conn_db.query(sql, values, function (err, json) {
-            if (err) {
-                throw err;
-            } else {
-                res.send(json)
-            }
-        })
+
+        conn_db.query(sql, values, function (err, result) {
+            if (err) throw err;
+            res.send(result);
+        });
     });
 
+    // Biertje verwijderen
     app.delete('/bieren/delete/:id', function (req, res) {
         let sql = "DELETE FROM bier WHERE id=?";
-        conn_db.query(sql, [req.params.id], function (err, json) {
+
+        conn_db.query(sql, [req.params.id], function (err, result) {
             if (err) {
-                console.log(err);
                 res.status(500).send(err.sqlMessage);
             } else {
-                res.send(json)
+                res.send(result);
             }
-        })
+        });
     });
-app.post('/bieren/create', function (req, res) {
-    console.log("req.body:", req.body)
-    // b__bier: id, naam, brouwer, type, gisting, perc, inkoop_prijs, id_brouwer
-
-    let sql =  `INSERT INTO b__bier (naam, brouwer) `;
-        sql += `VALUES("${req.body.naam}", "${req.body.brouwer}")`
-    //res.send(sql) // ter controle of het sql-statement klopt
-
-    conn_db.query(sql, function (err, json) {
-        if (err) {
-            throw err;
-        } else {
-            console.log("json:", json)
-            res.send("gelukt, zie console van server")
-        }
-    })
-});
-}
+};
 
