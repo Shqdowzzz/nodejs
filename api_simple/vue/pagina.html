@@ -1,0 +1,120 @@
+  <!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <title>Vue 3 CDN met Axios</title>
+ 
+    <script src="https://unpkg.com/vue@3"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+ 
+    <div id="app">
+ 
+        <h2>Vue 3 via CDN</h2>
+ 
+        Tekst vanuit data: <i>{{tekst}}</i>
+ 
+        <h3>Lijst:</h3>
+ 
+        <ul>
+            <li v-for="item in lijst">
+                {{item}}
+            </li>
+        </ul>
+ 
+        <hr>
+ 
+        <h2>Vue v-model</h2>
+ 
+        <div>
+            Waarde = <input type="text" v-model="dier" /><br>
+            Het dier is {{dier}}<br>
+        </div>
+ 
+        <hr>
+ 
+        <h2>Computed values</h2>
+ 
+        <div>
+            Getal = <input type="number" v-model="getal" /><br>
+            Het getal is: {{getal}}<br>
+            <br>
+            De waarde van computed value "reken" is: {{uitkomst}}
+        </div>
+ 
+        <hr>
+ 
+        <h2>Vue 3 met Axios API</h2>
+ 
+        <h3>Bier tabel met eigen headers:</h3>
+ 
+        <table border="1">
+            <tr>
+                <th v-for="header in headers">
+                    {{header.title}}
+                </th>
+            </tr>
+ 
+            <tr v-for="biertje in biertjes">
+                <td v-for="header in headers">
+                    {{biertje[header.field]}}
+                </td>
+            </tr>
+        </table>
+ 
+    </div>
+ 
+    <script>
+        Vue.createApp({
+            data() {
+                return {
+                    tekst: "dit is een test tekst",
+                    lijst: ["aaa", "bee", "cee"],
+                    biertjes: [],
+                    aKeysBiertje: [],
+                    headers: [
+                        { field: "id", title: "ID" },
+                        { field: "naam", title: "biertje" },
+                        { field: "brouwer", title: "Brouwer" },
+                        { field: "perc", title: "%" },
+                        { field: "inkoop_prijs", title: "Prijs" },
+                    ],
+                    dier: "Hond",
+                    getal: 5,
+                }
+            },
+ 
+            mounted() {
+                let url = "https://std.stegion.nl/cs_codebase/api_bier/bier/"
+ 
+                axios
+                    .get(url)
+                    .then(response => {
+                        console.log("response = ", response)
+                        this.biertjes = response.data
+ 
+                        for (var key in this.biertjes[0]) {
+                            this.aKeysBiertje.push(key);
+                        }
+ 
+                        console.log(this.aKeysBiertje)
+                    })
+                    .catch(error => {
+                        console.log("Fout:", error)
+                    })
+            },
+ 
+            computed: {
+                uitkomst() {
+                    let waarde = 100;
+                    waarde = waarde + this.getal
+                    return waarde
+                }
+            }
+ 
+        }).mount('#app')
+    </script>
+ 
+</body>
+</html>
